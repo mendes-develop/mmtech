@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 {
   "name": "mm_tech",
   "version": "1.8.0",
@@ -36,5 +35,3 @@
   "packageManager": "yarn@1.22.22",
   "dependencies": {}
 }
-=======
->>>>>>> 06769d4 (feat(ui): add FormElement that renders a real form element)

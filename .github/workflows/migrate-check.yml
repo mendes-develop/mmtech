@@ -4,9 +4,14 @@
 # secrets, no `environment`.
 #
 # Job 2 copies production's table structure (read with SELECT only, no rows)
-# into a runner-local SQLite file, then applies the PR's migrations to that
-# copy. It catches problems that an empty database cannot, such as a table
-# that already exists in production. It never writes to production.
+# into a runner-local SQLite file, marks the production baseline migration as
+# applied there, then applies the PR's newer migrations to that copy. It
+# catches problems that an empty database cannot, such as a table that already
+# exists in production. It never writes to production.
+#
+# BASELINE_MIGRATION (in the copy step) is the last migration whose tables
+# production already has. Update it when production's migration history is
+# repaired.
 name: Check migrations
 
 on:
@@ -60,6 +65,7 @@ jobs:
           SOURCE_URL: ${{ secrets.TURSO_CONNECTION_URL }}
           SOURCE_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TARGET_URL: file:${{ runner.temp }}/prod-structure.db
+          BASELINE_MIGRATION: 0001_red_jazinda
         run: node .github/scripts/copy-schema.mjs
 
       - name: Apply this PR's migrations to the copy

@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- Migration check against production structure starts from the production baseline (`0001_red_jazinda`). The copy records that migration as applied, so only newer migrations run and the check no longer re-creates existing tables.
 - Payments return 503 "Payments are not configured for this country" instead of 500 when a country's Stripe secret or webhook key is missing. The Stripe key check no longer throws for the whole app.
 - Subscriptions send the product's service fee to Stripe as `application_fee_percent` (`serviceFeeCents / amountCents`), so the platform fee is charged on each invoice.
 

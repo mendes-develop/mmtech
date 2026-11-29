@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Migrations run on merge: `.github/workflows/migrate.yml` applies Drizzle migrations to the production database when files in `packages/server/migrations/` change on `main`. Each run waits for approval in the `production` environment. Also runs by hand (`workflow_dispatch`). Safe to re-run.
+
 ### Changed
 - Docs app is served on oly.ambtech.icu instead of docs.ambtech.icu.
 - Auto-deploy on push to `main` is enabled for the Docs app in Coolify.

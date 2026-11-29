@@ -1,0 +1,44 @@
+# Applies Drizzle migrations to the production Turso database.
+#
+# - Runs only when a migration file changes on main, or when started by hand.
+# - Uses the `production` environment, so each run waits for a required reviewer.
+# - Safe to re-run: drizzle-kit tracks applied migrations in its own table and
+#   skips the ones already applied.
+name: Migrate database
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/server/migrations/**"
+  workflow_dispatch:
+
+# One migration run at a time. Never cancel a run in progress.
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Apply migrations
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Apply migrations
+        working-directory: packages/server
+        env:
+          TURSO_CONNECTION_URL: ${{ secrets.TURSO_CONNECTION_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: yarn db:migrate

@@ -1,8 +1,12 @@
-# Validates migration SQL on pull requests. Never touches a real database.
+# Tests migration SQL on pull requests before merge.
 #
-# The migrations are applied, in order, to a new empty SQLite file that lives
-# only on this runner and is deleted with it. No secrets are passed and no
-# `environment` is used, so nothing can reach Turso or production.
+# Job 1 applies the migrations to a new empty SQLite file on the runner. No
+# secrets, no `environment`.
+#
+# Job 2 copies production's table structure (read with SELECT only, no rows)
+# into a runner-local SQLite file, then applies the PR's migrations to that
+# copy. It catches problems that an empty database cannot, such as a table
+# that already exists in production. It never writes to production.
 name: Check migrations
 
 on:
@@ -10,6 +14,8 @@ on:
     paths:
       - "packages/server/migrations/**"
       - "packages/server/drizzle.config.ts"
+      - ".github/scripts/copy-schema.mjs"
+      - ".github/workflows/migrate-check.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +23,7 @@ permissions:
 
 jobs:
   check-sql:
-    name: Validate migration SQL
+    name: Validate migration SQL (empty database)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,5 +39,32 @@ jobs:
         working-directory: packages/server
         env:
           TURSO_CONNECTION_URL: file:${{ runner.temp }}/migrate-check.db
+          TURSO_AUTH_TOKEN: not-used-for-local-file
+        run: yarn db:migrate
+
+  check-against-production:
+    name: Validate migrations against a copy of production structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Copy production table structure (read only, no rows)
+        env:
+          SOURCE_URL: ${{ secrets.TURSO_CONNECTION_URL }}
+          SOURCE_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TARGET_URL: file:${{ runner.temp }}/prod-structure.db
+        run: node .github/scripts/copy-schema.mjs
+
+      - name: Apply this PR's migrations to the copy
+        working-directory: packages/server
+        env:
+          TURSO_CONNECTION_URL: file:${{ runner.temp }}/prod-structure.db
           TURSO_AUTH_TOKEN: not-used-for-local-file
         run: yarn db:migrate

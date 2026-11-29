@@ -4,7 +4,11 @@ import { authRouter } from "./routes/auth";
 import { businessRouter } from "./routes/business";
 import { calendarRouter } from "./routes/calendar";
 import { templateRouter } from "./routes/landing-page";
-import { paymentsRouter, stripeWebhookRouter } from "./routes/payments";
+import {
+	paymentsHttp,
+	paymentsRouter,
+	stripeWebhookRouter,
+} from "./routes/payments";
 import { personalRouter } from "./routes/personal";
 import { plansRouter } from "./routes/plans";
 import { videosRouter } from "./routes/videos";
@@ -20,7 +24,8 @@ const route = app
 	.route("/", plansRouter)
 	.route("/", templateRouter)
 	.route("/", paymentsRouter)
-	.route("/", stripeWebhookRouter);
+	.route("/", stripeWebhookRouter)
+	.route("/", paymentsHttp);
 
 withOpenApi(app);
 

@@ -1,7 +1,9 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { DBConnectionFunc } from "../drizzle-client";
 import { businessTable } from "../schema";
 import { paymentsTable } from "./payments";
+import { productsTable } from "./products";
+import { subscriptionsTable } from "./subscriptions";
 
 export const PaymentsDTO = (db: DBConnectionFunc) => ({
 	async getBusinessStripeSettings(businessId: string) {
@@ -39,6 +41,63 @@ export const PaymentsDTO = (db: DBConnectionFunc) => ({
 			.update(paymentsTable)
 			.set({ status: "succeeded", paidAt: new Date() })
 			.where(eq(paymentsTable.stripePaymentIntentId, paymentIntentId));
+	},
+
+	async createProduct(args: typeof productsTable.$inferInsert) {
+		const [product] = await db.insert(productsTable).values(args).returning();
+		return product;
+	},
+
+	async listProducts(businessId: string) {
+		return db
+			.select()
+			.from(productsTable)
+			.where(eq(productsTable.businessId, businessId))
+			.orderBy(desc(productsTable.createdAt));
+	},
+
+	async getProduct(productId: string) {
+		const [product] = await db
+			.select()
+			.from(productsTable)
+			.where(eq(productsTable.id, productId));
+		return product;
+	},
+
+	async createSubscription(args: typeof subscriptionsTable.$inferInsert) {
+		const [row] = await db.insert(subscriptionsTable).values(args).returning();
+		return row;
+	},
+
+	async listSubscriptions(businessId: string) {
+		return db
+			.select()
+			.from(subscriptionsTable)
+			.where(eq(subscriptionsTable.businessId, businessId))
+			.orderBy(desc(subscriptionsTable.createdAt));
+	},
+
+	async getSubscription(subscriptionId: string) {
+		const [row] = await db
+			.select()
+			.from(subscriptionsTable)
+			.where(eq(subscriptionsTable.id, subscriptionId));
+		return row;
+	},
+
+	/** Keeps the local row in step with Stripe. Idempotent. */
+	async updateSubscriptionFromStripe(
+		stripeSubscriptionId: string,
+		patch: {
+			status: string;
+			currentPeriodEnd: Date | null;
+			cancelAtPeriodEnd: boolean;
+		},
+	) {
+		await db
+			.update(subscriptionsTable)
+			.set(patch)
+			.where(eq(subscriptionsTable.stripeSubscriptionId, stripeSubscriptionId));
 	},
 });
 

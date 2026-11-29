@@ -22,3 +22,24 @@ export const paymentIntentResponse = z.object({
 	clientSecret: z.string().nullable(),
 	status: z.enum(paymentStatus),
 });
+
+export const createProductInput = z
+	.object({
+		name: z.string().trim().min(1).max(120),
+		description: z.string().trim().max(500).optional(),
+		/** Price in cents (USD) or centavos (BRL). Integer only. */
+		amountCents: z.number().int().positive(),
+		serviceFeeCents: z.number().int().nonnegative().default(0),
+		/** Omit for a one-time product. "month" makes it a subscription product. */
+		interval: z.enum(["month"]).optional(),
+	})
+	.refine((v) => v.serviceFeeCents <= v.amountCents, {
+		message: "serviceFeeCents cannot exceed amountCents",
+		path: ["serviceFeeCents"],
+	});
+
+export type CreateProductInput = z.input<typeof createProductInput>;
+
+export const startSubscriptionInput = z.object({
+	email: z.string().trim().email().max(254),
+});

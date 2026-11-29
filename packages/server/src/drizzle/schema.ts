@@ -7,6 +7,11 @@ import { videosTable } from "./videos/videos";
 
 export { videosTable } from "./videos/videos";
 export { paymentsTable, paymentsRelations } from "./payments/payments";
+export { productsTable, productsRelations } from "./payments/products";
+export {
+	subscriptionsTable,
+	subscriptionsRelations,
+} from "./payments/subscriptions";
 export {
 	templateTable,
 	templateRelations,

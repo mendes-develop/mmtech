@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Subscriptions send the product's service fee to Stripe as `application_fee_percent` (`serviceFeeCents / amountCents`), so the platform fee is charged on each invoice.
 
 ### Added
+- Design system layout: `Box` (plain container), `VStack` (vertical), `HStack` (horizontal, gap, align, justify, wrap), `Section` (renders `<section>`) and `PageContainer` (renders `<main>`) in `@repo/ui/components/ui/layout`, with Storybook stories.
 - Projects list shows a Payments tile linking to `/payments-test`, with a payments-specific description. Project tiles accept an optional `description`.
 - Design system: icons come from `@repo/ui/components/icons` (dog-walking pages no longer import `lucide-react`); typography components `Heading`, `Text`, `List` and `ListItem` in `@repo/ui`; and `FormElement`, which renders a real form element. Each has Storybook stories.
 - Email sender in `packages/server/src/utils/email.ts`: an `EmailSender` interface with `send(to, subject, html)`, plain HTML only. The Gmail sender uses nodemailer over `smtp.gmail.com:587` and reads `EMAIL_ACCOUNT` and `EMAIL_PASSWORD` from the environment. If either is missing it reports "not configured" and opens no connection. Not wired into any route yet, so nothing sends email on merge. Tests use a mocked transport and never send real mail.

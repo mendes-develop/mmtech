@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { cn } from "@repo/ui/lib/utils";
 
-// Layout primitives. Apps use these instead of raw div, span and main.
+// Layout primitives. Apps use these instead of raw div, span, section and main.
 
 const gapVariants = {
 	0: "gap-0",
@@ -15,7 +15,16 @@ const gapVariants = {
 	8: "gap-8",
 } as const;
 
-const stackVariants = cva("flex flex-col", {
+// Box: a plain container with no styles. Use it when no other layout fits.
+export const Box = React.forwardRef<
+	HTMLDivElement,
+	React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
+	<div ref={ref} className={cn(className)} {...props} />
+));
+Box.displayName = "Box";
+
+const vStackVariants = cva("flex flex-col", {
 	variants: {
 		gap: gapVariants,
 		align: {
@@ -31,22 +40,23 @@ const stackVariants = cva("flex flex-col", {
 	},
 });
 
-export interface StackProps
+export interface VStackProps
 	extends React.HTMLAttributes<HTMLDivElement>,
-		VariantProps<typeof stackVariants> {}
+		VariantProps<typeof vStackVariants> {}
 
-export const Stack = React.forwardRef<HTMLDivElement, StackProps>(
+// VStack: vertical flex column with a gap.
+export const VStack = React.forwardRef<HTMLDivElement, VStackProps>(
 	({ gap, align, className, ...props }, ref) => (
 		<div
 			ref={ref}
-			className={cn(stackVariants({ gap, align }), className)}
+			className={cn(vStackVariants({ gap, align }), className)}
 			{...props}
 		/>
 	),
 );
-Stack.displayName = "Stack";
+VStack.displayName = "VStack";
 
-const rowVariants = cva("flex flex-row", {
+const hStackVariants = cva("flex flex-row", {
 	variants: {
 		gap: gapVariants,
 		align: {
@@ -73,20 +83,30 @@ const rowVariants = cva("flex flex-row", {
 	},
 });
 
-export interface RowProps
+export interface HStackProps
 	extends React.HTMLAttributes<HTMLDivElement>,
-		VariantProps<typeof rowVariants> {}
+		VariantProps<typeof hStackVariants> {}
 
-export const Row = React.forwardRef<HTMLDivElement, RowProps>(
+// HStack: horizontal flex row with a gap.
+export const HStack = React.forwardRef<HTMLDivElement, HStackProps>(
 	({ gap, align, justify, wrap, className, ...props }, ref) => (
 		<div
 			ref={ref}
-			className={cn(rowVariants({ gap, align, justify, wrap }), className)}
+			className={cn(hStackVariants({ gap, align, justify, wrap }), className)}
 			{...props}
 		/>
 	),
 );
-Row.displayName = "Row";
+HStack.displayName = "HStack";
+
+// Section: a titled or grouped region of a page (renders <section>).
+export const Section = React.forwardRef<
+	HTMLElement,
+	React.HTMLAttributes<HTMLElement>
+>(({ className, ...props }, ref) => (
+	<section ref={ref} className={cn("space-y-3", className)} {...props} />
+));
+Section.displayName = "Section";
 
 const pageContainerVariants = cva("mx-auto w-full p-6", {
 	variants: {
@@ -105,7 +125,7 @@ export interface PageContainerProps
 	extends React.HTMLAttributes<HTMLElement>,
 		VariantProps<typeof pageContainerVariants> {}
 
-// Renders the page's <main> landmark with a centered, max-width container.
+// PageContainer: the page's <main> landmark with a centered container.
 export const PageContainer = React.forwardRef<HTMLElement, PageContainerProps>(
 	({ width, className, ...props }, ref) => (
 		<main

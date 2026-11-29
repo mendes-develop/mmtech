@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { PageContainer, Row, Stack } from "./layout";
+import { Box, HStack, PageContainer, Section, VStack } from "./layout";
 
 const meta = {
 	title: "Design System/Layout",
@@ -9,29 +9,37 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const StackVertical: Story = {
+export const VerticalStack: Story = {
 	render: () => (
-		<Stack gap={3} className="max-w-sm">
-			<div className="rounded border p-2">First</div>
-			<div className="rounded border p-2">Second</div>
-			<div className="rounded border p-2">Third</div>
-		</Stack>
+		<VStack gap={3} className="max-w-sm">
+			<Box className="rounded border p-2">First</Box>
+			<Box className="rounded border p-2">Second</Box>
+			<Box className="rounded border p-2">Third</Box>
+		</VStack>
 	),
 };
 
-export const RowWithJustify: Story = {
+export const HorizontalStack: Story = {
 	render: () => (
-		<Row justify="between" className="max-w-md">
+		<HStack justify="between" className="max-w-md">
 			<span className="text-sm">Logged in</span>
 			<span className="text-sm">Sign out</span>
-		</Row>
+		</HStack>
+	),
+};
+
+export const SectionBlock: Story = {
+	render: () => (
+		<Section>
+			<Box className="rounded border p-2">Grouped content</Box>
+		</Section>
 	),
 };
 
 export const PageShell: Story = {
 	render: () => (
 		<PageContainer width="narrow">
-			<p className="text-sm">Page content goes here.</p>
+			<Box className="text-sm">Page content goes here.</Box>
 		</PageContainer>
 	),
 };

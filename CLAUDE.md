@@ -10,6 +10,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - UI Storybook: `yarn ui:storybook`
 - Dev server: `yarn --filter <app-name> dev` (e.g., `yarn --filter docs dev`)
 
+## Versioning & Changelogs (Changesets)
+- Versions and changelogs are managed by Changesets, with Yarn 1: `yarn changeset`, `yarn changeset version`.
+- Libraries in `packages/*` are versioned, each with its own `CHANGELOG.md`. `apps/docs` is not versioned (see `.changeset/config.json` `ignore`).
+- Do not bump a package version by hand, and do not edit a package's `CHANGELOG.md` directly.
+- Add a changeset (`yarn changeset`) for a user-facing change to a `packages/*` library: pick the bump (patch, minor, major) and write one line. Use `yarn changeset --empty` if a PR needs no release.
+- No changeset is needed for docs-only, CI-only, or internal changes to apps.
+- The "Version packages" PR is opened by the `Release` workflow (`.github/workflows/release.yml`), which is started by hand. Henry merges it. Nothing is published to npm.
+
 ## Vercel Deployments
 
 The Hobby plan runs one build at a time. To avoid a build queue pile-up:

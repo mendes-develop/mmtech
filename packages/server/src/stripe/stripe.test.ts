@@ -1,12 +1,30 @@
 import { describe, expect, test } from "@jest/globals";
 import Stripe from "stripe";
-import { STRIPE_CURRENCY, stripeKeysFromEnv, verifyStripeWebhook } from ".";
+import {
+	STRIPE_CURRENCY,
+	stripeClientFor,
+	stripeKeysFromEnv,
+	verifyStripeWebhook,
+} from ".";
 
 describe("stripeKeysFromEnv", () => {
-	test("throws naming the missing variable", () => {
-		expect(() => stripeKeysFromEnv({ STRIPE_SECRET_KEY_US: "sk" })).toThrow(
-			"STRIPE_SECRET_KEY_BR",
-		);
+	test("leaves a missing country's keys undefined instead of throwing", () => {
+		const keys = stripeKeysFromEnv({ STRIPE_SECRET_KEY_US: "sk" });
+		expect(keys.secretKey.US).toBe("sk");
+		expect(keys.secretKey.BR).toBeUndefined();
+		expect(keys.webhookSecret.US).toBeUndefined();
+	});
+
+	test("treats an empty value as missing", () => {
+		const keys = stripeKeysFromEnv({ STRIPE_SECRET_KEY_BR: "" });
+		expect(keys.secretKey.BR).toBeUndefined();
+	});
+
+	test("stripeClientFor throws only for the country that has no key", () => {
+		const keys = stripeKeysFromEnv({ STRIPE_SECRET_KEY_US: "sk_test_us" });
+		const stripeFor = stripeClientFor(keys);
+		expect(stripeFor("US")).toBeDefined();
+		expect(() => stripeFor("BR")).toThrow("Missing Stripe secret key for BR");
 	});
 
 	test("reads both countries", () => {

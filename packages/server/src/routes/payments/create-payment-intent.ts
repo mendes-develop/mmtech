@@ -2,11 +2,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { createPaymentInput, paymentIntentResponse } from "@repo/zod-types";
 import { env } from "hono/adapter";
 import type { AppRouteHandler } from "../../base/type";
-import {
-	type StripeCountry,
-	createStripeClient,
-	stripeKeysFromEnv,
-} from "../../stripe";
+import { stripeClientFor, stripeKeysFromEnv } from "../../stripe";
 import { authMiddleware } from "../middleware/authentication";
 import { dbContext } from "../middleware/dbContext";
 import {
@@ -47,6 +43,10 @@ export const createPaymentIntentSpec = createRoute({
 			description: "No connected Stripe account",
 			content: { "application/json": { schema: errorBody } },
 		},
+		503: {
+			description: "Payments are not configured for this business's country",
+			content: { "application/json": { schema: errorBody } },
+		},
 	},
 });
 
@@ -57,19 +57,12 @@ export const createPaymentIntentHandler: AppRouteHandler<
 	if (!businessId) return c.json({ error: "Unauthorized" }, 401);
 
 	const keys = stripeKeysFromEnv(env(c));
-	const stripeClients: Record<
-		StripeCountry,
-		ReturnType<typeof createStripeClient>
-	> = {
-		US: createStripeClient(keys.secretKey.US),
-		BR: createStripeClient(keys.secretKey.BR),
-	};
 
 	try {
 		const data = await createPaymentIntentForBusiness(
 			{
 				dto: c.get("dto").Payments,
-				stripeFor: (country) => stripeClients[country],
+				stripeFor: stripeClientFor(keys),
 				keys,
 			},
 			businessId,

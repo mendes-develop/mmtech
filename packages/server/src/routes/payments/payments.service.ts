@@ -15,9 +15,12 @@ export type PaymentsDeps = {
 	keys: StripeKeys;
 };
 
+export const NOT_CONFIGURED_MESSAGE =
+	"Payments are not configured for this country";
+
 export class PaymentError extends Error {
 	constructor(
-		public status: 404 | 409,
+		public status: 404 | 409 | 503,
 		message: string,
 	) {
 		super(message);
@@ -42,6 +45,10 @@ export async function createPaymentIntentForBusiness(
 	}
 
 	const country = settings.stripeCountry as StripeCountry;
+	// Checked before any row is written, so an unconfigured country leaves no pending payment.
+	if (!deps.keys.secretKey[country]) {
+		throw new PaymentError(503, NOT_CONFIGURED_MESSAGE);
+	}
 	const currency = STRIPE_CURRENCY[country];
 
 	// Save first so every charge attempt has a row, then create the intent.
@@ -82,11 +89,15 @@ export async function handleStripeWebhook(
 	deps: PaymentsDeps,
 	args: { country: StripeCountry; rawBody: string; signature: string },
 ): Promise<"succeeded" | "ignored"> {
+	const webhookSecret = deps.keys.webhookSecret[args.country];
+	if (!webhookSecret || !deps.keys.secretKey[args.country]) {
+		throw new PaymentError(503, NOT_CONFIGURED_MESSAGE);
+	}
 	const event = await verifyStripeWebhook(
 		deps.stripeFor(args.country),
 		args.rawBody,
 		args.signature,
-		deps.keys.webhookSecret[args.country],
+		webhookSecret,
 	);
 
 	if (event.type !== "payment_intent.succeeded") return "ignored";

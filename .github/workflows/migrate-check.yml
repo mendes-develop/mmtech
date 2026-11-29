@@ -1,0 +1,37 @@
+# Validates migration SQL on pull requests. Never touches a real database.
+#
+# The migrations are applied, in order, to a new empty SQLite file that lives
+# only on this runner and is deleted with it. No secrets are passed and no
+# `environment` is used, so nothing can reach Turso or production.
+name: Check migrations
+
+on:
+  pull_request:
+    paths:
+      - "packages/server/migrations/**"
+      - "packages/server/drizzle.config.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-sql:
+    name: Validate migration SQL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Apply migrations to a throwaway SQLite file
+        working-directory: packages/server
+        env:
+          TURSO_CONNECTION_URL: file:${{ runner.temp }}/migrate-check.db
+          TURSO_AUTH_TOKEN: not-used-for-local-file
+        run: yarn db:migrate

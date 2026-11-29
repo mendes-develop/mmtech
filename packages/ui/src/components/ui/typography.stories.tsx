@@ -42,3 +42,11 @@ export const Lists: Story = {
 		</List>
 	),
 };
+
+export const InlineSpan: Story = {
+	render: () => (
+		<Text as="span" variant="small">
+			Inline text rendered as a span.
+		</Text>
+	),
+};

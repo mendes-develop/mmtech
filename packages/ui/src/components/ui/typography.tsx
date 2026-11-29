@@ -52,17 +52,23 @@ const textVariants = cva("", {
 });
 
 export interface TextProps
-	extends React.HTMLAttributes<HTMLParagraphElement>,
-		VariantProps<typeof textVariants> {}
+	extends React.HTMLAttributes<HTMLElement>,
+		VariantProps<typeof textVariants> {
+	// Element to render. Default is a paragraph; use "span" inline, "div" or "label" when needed.
+	as?: "p" | "span" | "div" | "label";
+}
 
-export const Text = React.forwardRef<HTMLParagraphElement, TextProps>(
-	({ variant, className, ...props }, ref) => (
-		<p
-			ref={ref}
-			className={cn(textVariants({ variant }), className)}
-			{...props}
-		/>
-	),
+export const Text = React.forwardRef<HTMLElement, TextProps>(
+	({ as: Tag = "p", variant, className, ...props }, ref) => {
+		const Element = Tag as React.ElementType;
+		return (
+			<Element
+				ref={ref}
+				className={cn(textVariants({ variant }), className)}
+				{...props}
+			/>
+		);
+	},
 );
 Text.displayName = "Text";
 

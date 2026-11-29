@@ -1,16 +1,16 @@
 export const dynamic = "force-dynamic";
 
-import { db, schema } from "~/lib/db";
-import { eq, and, gte, desc } from "drizzle-orm";
+import { Clock, Dog, Footprints } from "@repo/ui/components/icons";
+import { Button } from "@repo/ui/components/ui/button";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@repo/ui/components/ui/card";
-import { Button } from "@repo/ui/components/ui/button";
-import { Dog, Footprints, Clock } from "lucide-react";
+import { and, desc, eq, gte } from "drizzle-orm";
 import Link from "next/link";
+import { db, schema } from "~/lib/db";
 import { getCurrentUser } from "~/lib/dog-walking-auth";
 
 export default async function EmployeeHomePage() {

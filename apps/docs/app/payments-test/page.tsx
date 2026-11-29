@@ -1,5 +1,16 @@
 "use client";
 
+import { Alert, AlertDescription } from "@repo/ui/components/ui/alert";
+import { Button } from "@repo/ui/components/ui/button";
+import { Card, CardContent } from "@repo/ui/components/ui/card";
+import { Input } from "@repo/ui/components/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@repo/ui/components/ui/select";
 import {
 	Elements,
 	PaymentElement,
@@ -86,17 +97,21 @@ function PayForm({ onDone }: { onDone: (message: string) => void }) {
 	}
 
 	return (
-		<form onSubmit={submit} className="space-y-3 rounded border p-4">
-			<PaymentElement />
-			<button
-				type="submit"
-				disabled={!stripe || busy}
-				className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-			>
-				{busy ? "Processing..." : "Pay"}
-			</button>
-			{error && <p className="text-red-600 text-sm">{error}</p>}
-		</form>
+		<Card>
+			<CardContent className="p-4">
+				<form onSubmit={submit} className="space-y-3">
+					<PaymentElement />
+					<Button type="submit" disabled={!stripe || busy}>
+						{busy ? "Processing..." : "Pay"}
+					</Button>
+					{error && (
+						<Alert variant="destructive">
+							<AlertDescription>{error}</AlertDescription>
+						</Alert>
+					)}
+				</form>
+			</CardContent>
+		</Card>
 	);
 }
 
@@ -114,7 +129,7 @@ export default function PaymentsTestPage() {
 		name: "",
 		amount: "",
 		fee: "0",
-		interval: "",
+		interval: "one-time",
 	});
 
 	useEffect(() => {
@@ -151,14 +166,20 @@ export default function PaymentsTestPage() {
 			<h1 className="text-2xl font-semibold">
 				Payments test (Stripe test mode)
 			</h1>
-			<p className="text-sm text-gray-600">
+			<p className="text-sm text-muted-foreground">
 				Log in as a business, add products, then pay as a customer. Use test
 				card 4242 4242 4242 4242, any future date, any CVC.
 			</p>
 
-			{error && <p className="rounded bg-red-50 p-3 text-red-700">{error}</p>}
+			{error && (
+				<Alert variant="destructive">
+					<AlertDescription>{error}</AlertDescription>
+				</Alert>
+			)}
 			{message && (
-				<p className="rounded bg-green-50 p-3 text-green-700">{message}</p>
+				<Alert>
+					<AlertDescription>{message}</AlertDescription>
+				</Alert>
 			)}
 
 			<section className="space-y-3">
@@ -166,23 +187,25 @@ export default function PaymentsTestPage() {
 				{token ? (
 					<div className="flex items-center gap-3">
 						<span className="text-sm">Logged in.</span>
-						<button
+						<Button
 							type="button"
-							className="rounded border px-3 py-1"
+							variant="outline"
+							size="sm"
 							onClick={() => run(() => refresh())}
 						>
 							Load products and subscriptions
-						</button>
-						<button
+						</Button>
+						<Button
 							type="button"
-							className="rounded border px-3 py-1"
+							variant="outline"
+							size="sm"
 							onClick={() => {
 								sessionStorage.removeItem(TOKEN_KEY);
 								setToken(null);
 							}}
 						>
 							Log out
-						</button>
+						</Button>
 					</div>
 				) : (
 					<form
@@ -203,25 +226,20 @@ export default function PaymentsTestPage() {
 							});
 						}}
 					>
-						<input
-							className="rounded border px-2 py-1"
+						<Input
+							className="w-48"
 							placeholder="email"
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 						/>
-						<input
-							className="rounded border px-2 py-1"
+						<Input
+							className="w-48"
 							type="password"
 							placeholder="password"
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 						/>
-						<button
-							type="submit"
-							className="rounded bg-black px-3 py-1 text-white"
-						>
-							Log in
-						</button>
+						<Button type="submit">Log in</Button>
 					</form>
 				)}
 			</section>
@@ -241,116 +259,114 @@ export default function PaymentsTestPage() {
 										name: form.name,
 										amountCents: Math.round(Number(form.amount) * 100),
 										serviceFeeCents: Math.round(Number(form.fee || 0) * 100),
-										...(form.interval ? { interval: form.interval } : {}),
+										...(form.interval === "month" ? { interval: "month" } : {}),
 									}),
 								},
 								token ?? undefined,
 							);
 							setMessage("Product created.");
-							setForm({ name: "", amount: "", fee: "0", interval: "" });
+							setForm({ name: "", amount: "", fee: "0", interval: "one-time" });
 							await refresh();
 						});
 					}}
 				>
-					<input
-						className="rounded border px-2 py-1"
+					<Input
 						placeholder="name"
 						value={form.name}
 						onChange={(e) => setForm({ ...form, name: e.target.value })}
 						required
 					/>
-					<input
-						className="rounded border px-2 py-1"
+					<Input
 						placeholder="amount (e.g. 20.00)"
 						value={form.amount}
 						onChange={(e) => setForm({ ...form, amount: e.target.value })}
 						required
 					/>
-					<input
-						className="rounded border px-2 py-1"
+					<Input
 						placeholder="platform fee (e.g. 1.00)"
 						value={form.fee}
 						onChange={(e) => setForm({ ...form, fee: e.target.value })}
 					/>
-					<select
-						className="rounded border px-2 py-1"
+					<Select
 						value={form.interval}
-						onChange={(e) => setForm({ ...form, interval: e.target.value })}
+						onValueChange={(value) => setForm({ ...form, interval: value })}
 					>
-						<option value="">one-time</option>
-						<option value="month">monthly subscription</option>
-					</select>
-					<button
-						type="submit"
-						disabled={!token}
-						className="col-span-2 rounded bg-black px-3 py-1 text-white disabled:opacity-50"
-					>
+						<SelectTrigger aria-label="Billing interval">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="one-time">one-time</SelectItem>
+							<SelectItem value="month">monthly subscription</SelectItem>
+						</SelectContent>
+					</Select>
+					<Button type="submit" disabled={!token} className="col-span-2">
 						Create product
-					</button>
+					</Button>
 				</form>
 			</section>
 
 			<section className="space-y-3">
 				<h2 className="font-medium">3. Products (customer side)</h2>
 				{products.length === 0 && (
-					<p className="text-sm text-gray-500">
+					<p className="text-sm text-muted-foreground">
 						No products yet. Load them after logging in.
 					</p>
 				)}
 				<ul className="space-y-2">
 					{products.map((p) => (
-						<li
-							key={p.id}
-							className="flex items-center justify-between rounded border p-3"
-						>
-							<span>
-								{p.name} — {money(p.amountCents, p.currency)}
-								{p.interval ? " / month" : ""}
-							</span>
-							{p.interval ? (
-								<span className="flex items-center gap-2">
-									<input
-										className="rounded border px-2 py-1"
-										placeholder="buyer email"
-										value={buyerEmail}
-										onChange={(e) => setBuyerEmail(e.target.value)}
-									/>
-									<button
+						<li key={p.id}>
+							<Card className="flex items-center justify-between p-3">
+								<span>
+									{p.name} — {money(p.amountCents, p.currency)}
+									{p.interval ? " / month" : ""}
+								</span>
+								{p.interval ? (
+									<span className="flex items-center gap-2">
+										<Input
+											className="w-48"
+											placeholder="buyer email"
+											value={buyerEmail}
+											onChange={(e) => setBuyerEmail(e.target.value)}
+										/>
+										<Button
+											type="button"
+											variant="outline"
+											size="sm"
+											onClick={() =>
+												run(async () => {
+													const data = await api<Intent>(
+														`/payments/subscriptions/${p.id}`,
+														{
+															method: "POST",
+															body: JSON.stringify({ email: buyerEmail }),
+														},
+													);
+													setIntent(data);
+												})
+											}
+										>
+											Subscribe
+										</Button>
+									</span>
+								) : (
+									<Button
 										type="button"
-										className="rounded border px-3 py-1"
+										variant="outline"
+										size="sm"
 										onClick={() =>
 											run(async () => {
 												const data = await api<Intent>(
-													`/payments/subscriptions/${p.id}`,
-													{
-														method: "POST",
-														body: JSON.stringify({ email: buyerEmail }),
-													},
+													`/payments/checkout/${p.id}`,
+													{ method: "POST" },
 												);
 												setIntent(data);
 											})
 										}
 									>
-										Subscribe
-									</button>
-								</span>
-							) : (
-								<button
-									type="button"
-									className="rounded border px-3 py-1"
-									onClick={() =>
-										run(async () => {
-											const data = await api<Intent>(
-												`/payments/checkout/${p.id}`,
-												{ method: "POST" },
-											);
-											setIntent(data);
-										})
-									}
-								>
-									Buy
-								</button>
-							)}
+										Buy
+									</Button>
+								)}
+							</Card>
 						</li>
 					))}
 				</ul>
@@ -370,37 +386,37 @@ export default function PaymentsTestPage() {
 			<section className="space-y-3">
 				<h2 className="font-medium">4. Subscriptions</h2>
 				{subs.length === 0 && (
-					<p className="text-sm text-gray-500">No subscriptions yet.</p>
+					<p className="text-sm text-muted-foreground">No subscriptions yet.</p>
 				)}
 				<ul className="space-y-2">
 					{subs.map((s) => (
-						<li
-							key={s.id}
-							className="flex items-center justify-between rounded border p-3"
-						>
-							<span>
-								{s.customerEmail} — {s.status}
-								{s.cancelAtPeriodEnd ? " (cancels at period end)" : ""}
-							</span>
-							{!s.cancelAtPeriodEnd && (
-								<button
-									type="button"
-									className="rounded border px-3 py-1"
-									onClick={() =>
-										run(async () => {
-											await api(
-												`/payments/subscriptions/${s.id}/cancel`,
-												{ method: "POST" },
-												token ?? undefined,
-											);
-											setMessage("Subscription set to cancel at period end.");
-											await refresh();
-										})
-									}
-								>
-									Cancel
-								</button>
-							)}
+						<li key={s.id}>
+							<Card className="flex items-center justify-between p-3">
+								<span>
+									{s.customerEmail} — {s.status}
+									{s.cancelAtPeriodEnd ? " (cancels at period end)" : ""}
+								</span>
+								{!s.cancelAtPeriodEnd && (
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										onClick={() =>
+											run(async () => {
+												await api(
+													`/payments/subscriptions/${s.id}/cancel`,
+													{ method: "POST" },
+													token ?? undefined,
+												);
+												setMessage("Subscription set to cancel at period end.");
+												await refresh();
+											})
+										}
+									>
+										Cancel
+									</Button>
+								)}
+							</Card>
 						</li>
 					))}
 				</ul>

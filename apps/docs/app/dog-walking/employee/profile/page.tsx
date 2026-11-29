@@ -1,7 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { db, schema } from "~/lib/db";
-import { eq, and, gte } from "drizzle-orm";
+import { DollarSign, Mail, Phone, User } from "@repo/ui/components/icons";
 import {
 	Card,
 	CardContent,
@@ -9,7 +8,8 @@ import {
 	CardTitle,
 } from "@repo/ui/components/ui/card";
 import { SignOutButton } from "@repo/ui/domains/DogWalking/employee";
-import { User, Mail, Phone, DollarSign } from "lucide-react";
+import { and, eq, gte } from "drizzle-orm";
+import { db, schema } from "~/lib/db";
 import { getCurrentUser } from "~/lib/dog-walking-auth";
 
 export default async function ProfilePage() {

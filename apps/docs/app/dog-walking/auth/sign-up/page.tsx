@@ -1,5 +1,6 @@
 "use client";
 
+import { Dog } from "@repo/ui/components/icons";
 import { Button } from "@repo/ui/components/ui/button";
 import {
 	Card,
@@ -13,7 +14,6 @@ import { Label } from "@repo/ui/components/ui/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Dog } from "lucide-react";
 
 export default function SignUpPage() {
 	const [email, setEmail] = useState("");

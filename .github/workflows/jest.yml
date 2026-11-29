@@ -16,4 +16,12 @@ jobs:
         with:
           node-version: 20.x
       - run: yarn
-      - run: cd packages/server && yarn test
+      - name: Run server tests
+        working-directory: packages/server
+        env:
+          # Local SQLite file, never the production Turso database.
+          TURSO_CONNECTION_URL: file:./test.db
+          TURSO_AUTH_TOKEN: ci-unused
+          JWT_SECRET_KEY: ci-test-jwt-secret
+          COOkIE_SECRET_KEY: ci-test-cookie-secret
+        run: yarn test

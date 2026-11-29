@@ -1,5 +1,10 @@
 import { relations, sql } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+	type AnySQLiteColumn,
+	integer,
+	sqliteTable,
+	text,
+} from "drizzle-orm/sqlite-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 import { genEntityId } from "./utils";
@@ -44,6 +49,25 @@ export const authTable = sqliteTable("auth", {
 	updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
 		() => new Date(),
 	),
+});
+
+// Stores only a hash of each refresh token, never the raw token. `replacesId`
+// links a rotated token to the one it replaced.
+export const refreshTokensTable = sqliteTable("refresh_tokens", {
+	id: text("id", { length: 128 })
+		.$defaultFn(() => genEntityId("RT"))
+		.primaryKey(),
+	authId: text("auth_id")
+		.notNull()
+		.references(() => authTable.id, { onDelete: "cascade" }),
+	tokenHash: text("token_hash").notNull().unique(),
+	expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+	revoked: integer("revoked", { mode: "boolean" }).notNull().default(false),
+	replacesId: text("replaces_id").references(
+		(): AnySQLiteColumn => refreshTokensTable.id,
+		{ onDelete: "set null" },
+	),
+	createdAt: text("created_at").default(sql`(CURRENT_TIMESTAMP)`).notNull(),
 });
 
 export const RegisterFields = createInsertSchema(authTable).pick({

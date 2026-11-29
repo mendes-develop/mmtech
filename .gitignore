@@ -73,3 +73,8 @@ Thumbs.db
 
 # Claude Code
 .claude/
+
+# Local dev databases (for local testing only, never committed)
+**/local.db
+**/local.db-shm
+**/local.db-wal

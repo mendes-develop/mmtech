@@ -45,13 +45,15 @@ export async function createPaymentIntentForBusiness(
 	const currency = STRIPE_CURRENCY[country];
 
 	// Save first so every charge attempt has a row, then create the intent.
-	const payment = await deps.dto.createPendingPayment({
+	const created = await deps.dto.createPendingPayment({
 		businessId,
 		amountCents: input.amountCents,
 		serviceFeeCents: input.serviceFeeCents,
 		currency,
 		description: input.description,
 	});
+	if (!created) throw new PaymentError(409, "Could not save the payment");
+	const payment = created;
 
 	const intent: Stripe.PaymentIntent = await deps
 		.stripeFor(country)

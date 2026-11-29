@@ -95,13 +95,14 @@ describe("Login - POST /auth/login", () => {
 	});
 
 	test("User cannot login with non-existent email", async () => {
-		const loginResp = await createTestUser({
+		const loginResp = await loginTestUser({
 			email: "nonexistent@example.com",
-			password: "password123",
+			password: "Password123",
 		});
 		const loginData = await loginResp.json();
 
-		expect("error" in loginData).toBe(true);
+		expect(loginResp.status).toBe(404);
+		expect(loginData).toEqual({ error: "User not found" });
 	});
 });
 
@@ -138,6 +139,15 @@ describe("Logout - DELETE /auth/logout", () => {
 		const logoutResp = await testClient(authRouter).auth.logout.$delete();
 
 		expect(logoutResp.status).toBe(200);
+		expect(await logoutResp.json()).toEqual({ data: "Logged out" });
+
+		// Logout clears both cookies by sending them back with Max-Age=0.
+		const setCookies = logoutResp.headers.getSetCookie();
+		for (const name of ["USER_TOKEN", "USER_ID"]) {
+			const cookie = setCookies.find((c) => c.startsWith(`${name}=`));
+			expect(cookie).toBeDefined();
+			expect(cookie).toContain("Max-Age=0");
+		}
 	});
 });
 

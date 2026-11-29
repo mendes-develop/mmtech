@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Subscriptions send the product's service fee to Stripe as `application_fee_percent` (`serviceFeeCents / amountCents`), so the platform fee is charged on each invoice.
 
 ### Added
+- Design system `Link` (`@repo/ui/components/ui/link`): wraps `next/link` with design system styles, with default and muted variants and a Storybook story.
 - Rate limiting on the public `POST /api/payments/checkout/:productId` and `POST /api/payments/subscriptions/:productId`: 20 requests per minute per client IP, returns 429 with `Retry-After`. Counters are in memory, so the limit is per server instance.
 - Payments test app at `/payments-test` (docs): business login, add products (one-time or monthly), customer pays with Stripe Elements, start and cancel subscriptions.
 - Server: products (`POST/GET /api/payments/products`), public product checkout (`POST /api/payments/checkout/:productId`), subscriptions (`POST /api/payments/subscriptions/:productId`, `GET /api/payments/subscriptions`, `POST /api/payments/subscriptions/:id/cancel`). Webhook now syncs subscription events. Migration 0003.

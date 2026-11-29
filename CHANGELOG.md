@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Payments test app at `/payments-test` (docs): business login, add products (one-time or monthly), customer pays with Stripe Elements, start and cancel subscriptions.
 - Server: products (`POST/GET /api/payments/products`), public product checkout (`POST /api/payments/checkout/:productId`), subscriptions (`POST /api/payments/subscriptions/:productId`, `GET /api/payments/subscriptions`, `POST /api/payments/subscriptions/:id/cancel`). Webhook now syncs subscription events. Migration 0003.
 - Payments on the server: `POST /api/payments/intents` (create a Stripe PaymentIntent for the logged-in business, with platform fee) and `POST /api/payments/webhook/:country` (signature-verified Stripe webhook). Adds a `payments` table and `stripe_account_id` / `stripe_country` on `business` (migration 0002). Ported from Fasto's payments flow.
+- Migrations run on merge: `.github/workflows/migrate.yml` applies Drizzle migrations to the production database when files in `packages/server/migrations/` change on `main`. Each run waits for approval in the `production` environment. Runs only on push to `main`, with no manual trigger. Safe to re-run.
+- Migration SQL check on pull requests: `.github/workflows/migrate-check.yml` applies the migrations to a throwaway SQLite file on the runner. It has no secrets and no `production` environment, so it never touches a real database.
 
 ### Changed
 - Docs app is served on oly.ambtech.icu instead of docs.ambtech.icu.

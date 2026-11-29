@@ -7,20 +7,17 @@ export const STRIPE_CURRENCY: Record<StripeCountry, "usd" | "brl"> = {
 	BR: "brl",
 };
 
+/** A key is undefined when its env var is missing or empty, so one country can be unconfigured. */
 export type StripeKeys = {
-	secretKey: Record<StripeCountry, string>;
-	webhookSecret: Record<StripeCountry, string>;
+	secretKey: Partial<Record<StripeCountry, string>>;
+	webhookSecret: Partial<Record<StripeCountry, string>>;
 };
 
-/** Read Stripe keys from env bindings. Throws if a key for a used country is missing. */
+/** Read Stripe keys from env bindings. Never throws: a missing key stays undefined. */
 export function stripeKeysFromEnv(
 	env: Record<string, string | undefined>,
 ): StripeKeys {
-	const get = (name: string) => {
-		const value = env[name];
-		if (!value) throw new Error(`Missing Stripe env var: ${name}`);
-		return value;
-	};
+	const get = (name: string) => env[name] || undefined;
 	return {
 		secretKey: {
 			US: get("STRIPE_SECRET_KEY_US"),
@@ -38,6 +35,15 @@ export function createStripeClient(secretKey: string): Stripe {
 }
 
 export type StripeFor = (country: StripeCountry) => Stripe;
+
+/** Builds the client lazily, so a country with no key only fails when it is used. */
+export function stripeClientFor(keys: StripeKeys): StripeFor {
+	return (country) => {
+		const secretKey = keys.secretKey[country];
+		if (!secretKey) throw new Error(`Missing Stripe secret key for ${country}`);
+		return createStripeClient(secretKey);
+	};
+}
 
 /** Verify a webhook signature against the raw body and parse the event. Async works on Node, Bun, and edge. */
 export function verifyStripeWebhook(

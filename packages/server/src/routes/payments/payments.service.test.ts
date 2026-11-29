@@ -127,6 +127,49 @@ describe("createPaymentIntentForBusiness", () => {
 		).rejects.toMatchObject({ status: 404 });
 	});
 
+	test("503 when the business's country has no secret key, and no row is created", async () => {
+		const dto = fakeDto();
+		const { client, create } = fakeStripe();
+		const noBrKey = {
+			secretKey: { US: "sk_us", BR: undefined },
+			webhookSecret: keys.webhookSecret,
+		};
+		const dtoBr = fakeDto({
+			getBusinessStripeSettings: jest.fn(async () => ({
+				stripeAccountId: "acct_br",
+				stripeCountry: "BR",
+			})),
+		});
+		await expect(
+			createPaymentIntentForBusiness(
+				{ dto: dtoBr, stripeFor: () => client, keys: noBrKey },
+				"BS_4",
+				{ amountCents: 500, description: "x" },
+			),
+		).rejects.toMatchObject({
+			status: 503,
+			message: "Payments are not configured for this country",
+		});
+		expect(dtoBr.createPendingPayment).not.toHaveBeenCalled();
+		expect(create).not.toHaveBeenCalled();
+		expect(dto.createPendingPayment).not.toHaveBeenCalled();
+	});
+
+	test("still creates an intent when only the webhook secret is missing", async () => {
+		const dto = fakeDto();
+		const { client } = fakeStripe();
+		const noWebhook = {
+			secretKey: keys.secretKey,
+			webhookSecret: { US: undefined, BR: undefined },
+		};
+		const result = await createPaymentIntentForBusiness(
+			{ dto, stripeFor: () => client, keys: noWebhook },
+			"BS_1",
+			{ amountCents: 500, description: "x" },
+		);
+		expect(result.clientSecret).toBe("pi_1_secret");
+	});
+
 	test("rejects a fee above the amount before touching the database", async () => {
 		const dto = fakeDto();
 		const { client } = fakeStripe();
@@ -210,6 +253,29 @@ describe("handleStripeWebhook", () => {
 				{ country: "US", rawBody: payload, signature },
 			),
 		).rejects.toThrow();
+		expect(dto.markPaymentSucceeded).not.toHaveBeenCalled();
+	});
+
+	test("503 when the webhook secret for the country is missing", async () => {
+		const dto = fakeDto();
+		const payload = payloadFor("payment_intent.succeeded");
+		const signature = await stripe.webhooks.generateTestHeaderStringAsync({
+			payload,
+			secret: "whsec_us",
+		});
+		const noWebhookSecret = {
+			secretKey: keys.secretKey,
+			webhookSecret: { US: undefined, BR: "whsec_br" },
+		};
+		await expect(
+			handleStripeWebhook(
+				{ dto, stripeFor: () => stripe, keys: noWebhookSecret },
+				{ country: "US", rawBody: payload, signature },
+			),
+		).rejects.toMatchObject({
+			status: 503,
+			message: "Payments are not configured for this country",
+		});
 		expect(dto.markPaymentSucceeded).not.toHaveBeenCalled();
 	});
 });

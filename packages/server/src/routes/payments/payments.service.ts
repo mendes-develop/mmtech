@@ -19,9 +19,12 @@ export type PaymentsDeps = {
 	keys: StripeKeys;
 };
 
+export const NOT_CONFIGURED_MESSAGE =
+	"Payments are not configured for this country";
+
 export class PaymentError extends Error {
 	constructor(
-		public status: 400 | 404 | 409,
+		public status: 400 | 404 | 409 | 503,
 		message: string,
 	) {
 		super(message);
@@ -31,18 +34,20 @@ export class PaymentError extends Error {
 type Settings = { stripeAccountId: string; country: StripeCountry };
 
 async function requireSettings(
-	dto: PaymentsDTO,
+	deps: PaymentsDeps,
 	businessId: string,
 ): Promise<Settings> {
-	const row = await dto.getBusinessStripeSettings(businessId);
+	const row = await deps.dto.getBusinessStripeSettings(businessId);
 	if (!row) throw new PaymentError(404, "Business not found");
 	if (!row.stripeAccountId || !row.stripeCountry) {
 		throw new PaymentError(409, "Business has no connected Stripe account");
 	}
-	return {
-		stripeAccountId: row.stripeAccountId,
-		country: row.stripeCountry as StripeCountry,
-	};
+	const country = row.stripeCountry as StripeCountry;
+	// Checked before any row is written or Stripe is called, so an unconfigured country fails cleanly.
+	if (!deps.keys.secretKey[country]) {
+		throw new PaymentError(503, NOT_CONFIGURED_MESSAGE);
+	}
+	return { stripeAccountId: row.stripeAccountId, country };
 }
 
 async function getProductOrThrow(dto: PaymentsDTO, productId: string) {
@@ -103,7 +108,7 @@ export async function createPaymentIntentForBusiness(
 	rawInput: unknown,
 ) {
 	const input = createPaymentInput.parse(rawInput);
-	const settings = await requireSettings(deps.dto, businessId);
+	const settings = await requireSettings(deps, businessId);
 	return chargeIntent(deps, {
 		...settings,
 		businessId,
@@ -119,7 +124,7 @@ export async function createProductForBusiness(
 	rawInput: unknown,
 ) {
 	const input = createProductInput.parse(rawInput);
-	const settings = await requireSettings(deps.dto, businessId);
+	const settings = await requireSettings(deps, businessId);
 	const currency = STRIPE_CURRENCY[settings.country];
 	const stripe = deps.stripeFor(settings.country);
 
@@ -162,7 +167,7 @@ export async function checkoutProduct(deps: PaymentsDeps, productId: string) {
 	if (product.interval)
 		throw new PaymentError(400, "Recurring products use subscriptions");
 
-	const settings = await requireSettings(deps.dto, product.businessId);
+	const settings = await requireSettings(deps, product.businessId);
 	if (settings.country !== product.country) {
 		throw new PaymentError(
 			409,
@@ -178,6 +183,19 @@ export async function checkoutProduct(deps: PaymentsDeps, productId: string) {
 		description: product.name,
 		productId: product.id,
 	});
+}
+
+/**
+ * Stripe takes the platform fee as a percent of each invoice, so convert the
+ * product's flat service fee: serviceFeeCents / amountCents * 100, to 2 decimals.
+ */
+export function applicationFeePercent(
+	serviceFeeCents: number,
+	amountCents: number,
+): { application_fee_percent?: number } {
+	if (serviceFeeCents <= 0 || amountCents <= 0) return {};
+	const percent = Math.round((serviceFeeCents / amountCents) * 10000) / 100;
+	return { application_fee_percent: percent };
 }
 
 function periodEnd(sub: Stripe.Subscription): Date | null {
@@ -196,7 +214,7 @@ export async function startSubscription(
 	if (!product.interval)
 		throw new PaymentError(400, "This product is not recurring");
 
-	const settings = await requireSettings(deps.dto, product.businessId);
+	const settings = await requireSettings(deps, product.businessId);
 	if (settings.country !== product.country) {
 		throw new PaymentError(
 			409,
@@ -217,6 +235,7 @@ export async function startSubscription(
 		expand: ["latest_invoice.payment_intent"],
 		transfer_data: { destination: settings.stripeAccountId },
 		on_behalf_of: settings.stripeAccountId,
+		...applicationFeePercent(product.serviceFeeCents, product.amountCents),
 		metadata: { business_id: product.businessId, product_id: product.id },
 	});
 
@@ -283,11 +302,15 @@ export async function handleStripeWebhook(
 	deps: PaymentsDeps,
 	args: { country: StripeCountry; rawBody: string; signature: string },
 ): Promise<"succeeded" | "subscription_updated" | "ignored"> {
+	const webhookSecret = deps.keys.webhookSecret[args.country];
+	if (!webhookSecret || !deps.keys.secretKey[args.country]) {
+		throw new PaymentError(503, NOT_CONFIGURED_MESSAGE);
+	}
 	const event = await verifyStripeWebhook(
 		deps.stripeFor(args.country),
 		args.rawBody,
 		args.signature,
-		deps.keys.webhookSecret[args.country],
+		webhookSecret,
 	);
 
 	switch (event.type) {

@@ -2,13 +2,10 @@ import { createProductInput, startSubscriptionInput } from "@repo/zod-types";
 import { Hono } from "hono";
 import { env } from "hono/adapter";
 import type { AppOpenAPI } from "../../base/type";
-import {
-	type StripeCountry,
-	createStripeClient,
-	stripeKeysFromEnv,
-} from "../../stripe";
+import { stripeClientFor, stripeKeysFromEnv } from "../../stripe";
 import { authMiddleware } from "../middleware/authentication";
 import { dbContext } from "../middleware/dbContext";
+import { createFixedWindowLimiter, rateLimit } from "../middleware/rate-limit";
 import {
 	PaymentError,
 	type PaymentsDeps,
@@ -22,27 +19,41 @@ import {
 
 export const paymentsHttp = new Hono<AppOpenAPI>();
 
+// Public endpoints, limited per client IP and per instance (see rate-limit.ts).
+const PUBLIC_WINDOW_MS = 60_000;
+const PUBLIC_LIMIT_PER_WINDOW = 20;
+const checkoutLimit = rateLimit(
+	createFixedWindowLimiter({
+		limit: PUBLIC_LIMIT_PER_WINDOW,
+		windowMs: PUBLIC_WINDOW_MS,
+	}),
+);
+const subscribeLimit = rateLimit(
+	createFixedWindowLimiter({
+		limit: PUBLIC_LIMIT_PER_WINDOW,
+		windowMs: PUBLIC_WINDOW_MS,
+	}),
+);
+
 function depsFrom(c: {
 	req: { raw: unknown };
 	get: (k: "dto") => AppOpenAPI["Variables"]["dto"];
 }): PaymentsDeps {
 	const keys = stripeKeysFromEnv(env(c as never));
-	const clients: Record<
-		StripeCountry,
-		ReturnType<typeof createStripeClient>
-	> = {
-		US: createStripeClient(keys.secretKey.US),
-		BR: createStripeClient(keys.secretKey.BR),
-	};
 	return {
 		dto: c.get("dto").Payments,
-		stripeFor: (country) => clients[country],
+		stripeFor: stripeClientFor(keys),
 		keys,
 	};
 }
 
 function errorResponse(
-	c: { json: (body: unknown, status: 400 | 401 | 404 | 409 | 500) => Response },
+	c: {
+		json: (
+			body: unknown,
+			status: 400 | 401 | 404 | 409 | 500 | 503,
+		) => Response;
+	},
 	error: unknown,
 ) {
 	if (error instanceof PaymentError)
@@ -129,17 +140,23 @@ paymentsHttp.post(
 );
 
 // Customer (public, no login)
-paymentsHttp.post("/payments/checkout/:productId", dbContext, async (c) => {
-	try {
-		const data = await checkoutProduct(depsFrom(c), c.req.param("productId"));
-		return c.json({ data }, 200);
-	} catch (error) {
-		return errorResponse(c, error);
-	}
-});
+paymentsHttp.post(
+	"/payments/checkout/:productId",
+	checkoutLimit,
+	dbContext,
+	async (c) => {
+		try {
+			const data = await checkoutProduct(depsFrom(c), c.req.param("productId"));
+			return c.json({ data }, 200);
+		} catch (error) {
+			return errorResponse(c, error);
+		}
+	},
+);
 
 paymentsHttp.post(
 	"/payments/subscriptions/:productId",
+	subscribeLimit,
 	dbContext,
 	async (c) => {
 		const body = await c.req.json().catch(() => null);

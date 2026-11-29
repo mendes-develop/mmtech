@@ -224,6 +224,38 @@ describe("startSubscription (public)", () => {
 		);
 	});
 
+	test("sends the service fee as application_fee_percent (serviceFeeCents / amountCents)", async () => {
+		// 100 / 4900 * 100 = 2.0408... -> 2.04
+		const dto = fakeDto({ getProduct: jest.fn(async () => monthly) });
+		const { client, calls } = fakeStripe();
+		await startSubscription(
+			{ dto, stripeFor: () => client, keys },
+			"PR_1",
+			"buyer@example.com",
+		);
+		expect(calls.subscriptionsCreate.mock.calls[0]?.[0]).toMatchObject({
+			application_fee_percent: 2.04,
+		});
+	});
+
+	test("omits application_fee_percent when the product has no service fee", async () => {
+		const dto = fakeDto({
+			getProduct: jest.fn(async () => ({
+				...monthly,
+				serviceFeeCents: 0,
+			})),
+		});
+		const { client, calls } = fakeStripe();
+		await startSubscription(
+			{ dto, stripeFor: () => client, keys },
+			"PR_1",
+			"buyer@example.com",
+		);
+		expect(calls.subscriptionsCreate.mock.calls[0]?.[0]).not.toHaveProperty(
+			"application_fee_percent",
+		);
+	});
+
 	test("400 for a one-time product", async () => {
 		const dto = fakeDto();
 		const { client } = fakeStripe();

@@ -1,13 +1,9 @@
 import { Hono } from "hono";
 import { env } from "hono/adapter";
 import type { AppOpenAPI } from "../../base/type";
-import {
-	type StripeCountry,
-	createStripeClient,
-	stripeKeysFromEnv,
-} from "../../stripe";
+import { stripeClientFor, stripeKeysFromEnv } from "../../stripe";
 import { dbContext } from "../middleware/dbContext";
-import { handleStripeWebhook } from "./payments.service";
+import { PaymentError, handleStripeWebhook } from "./payments.service";
 
 export const stripeWebhookRouter = new Hono<AppOpenAPI>();
 
@@ -22,15 +18,21 @@ stripeWebhookRouter.post("/payments/webhook/:country", dbContext, async (c) => {
 
 	const keys = stripeKeysFromEnv(env(c));
 	const rawBody = await c.req.text();
-	const stripe = createStripeClient(keys.secretKey[country]);
 
 	try {
 		const result = await handleStripeWebhook(
-			{ dto: c.get("dto").Payments, stripeFor: () => stripe, keys },
+			{
+				dto: c.get("dto").Payments,
+				stripeFor: stripeClientFor(keys),
+				keys,
+			},
 			{ country, rawBody, signature },
 		);
 		return c.json({ received: true, result }, 200);
 	} catch (error) {
+		if (error instanceof PaymentError) {
+			return c.json({ error: { message: error.message } }, error.status);
+		}
 		console.error(
 			"stripe webhook rejected",
 			error instanceof Error ? error.message : error,

@@ -33,6 +33,10 @@ export const createPaymentIntentSpec = createRoute({
 				},
 			},
 		},
+		400: {
+			description: "Invalid input",
+			content: { "application/json": { schema: errorBody } },
+		},
 		401: {
 			description: "Unauthorized",
 			content: {

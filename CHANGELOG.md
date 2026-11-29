@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Payments test app at `/payments-test` (docs): business login, add products (one-time or monthly), customer pays with Stripe Elements, start and cancel subscriptions.
+- Server: products (`POST/GET /api/payments/products`), public product checkout (`POST /api/payments/checkout/:productId`), subscriptions (`POST /api/payments/subscriptions/:productId`, `GET /api/payments/subscriptions`, `POST /api/payments/subscriptions/:id/cancel`). Webhook now syncs subscription events. Migration 0003.
 - Payments on the server: `POST /api/payments/intents` (create a Stripe PaymentIntent for the logged-in business, with platform fee) and `POST /api/payments/webhook/:country` (signature-verified Stripe webhook). Adds a `payments` table and `stripe_account_id` / `stripe_country` on `business` (migration 0002). Ported from Fasto's payments flow.
 
 ### Changed

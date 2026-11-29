@@ -11,3 +11,4 @@ const paymentsRouter = app.openapi(
 
 export { paymentsRouter };
 export { stripeWebhookRouter } from "./stripe-webhook";
+export { paymentsHttp } from "./http";

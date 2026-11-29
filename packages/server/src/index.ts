@@ -7,7 +7,11 @@ import { businessRouter } from "./routes/business";
 import { videosRouter } from "./routes/videos";
 import { templateRouter } from "./routes/landing-page";
 import { plansRouter } from "./routes/plans";
-import { paymentsRouter, stripeWebhookRouter } from "./routes/payments";
+import {
+	paymentsHttp,
+	paymentsRouter,
+	stripeWebhookRouter,
+} from "./routes/payments";
 
 const route = app
 	.basePath(base_api_path) // in order to work with Next.js API routes
@@ -20,7 +24,8 @@ const route = app
 	.route("/", plansRouter)
 	.route("/", templateRouter)
 	.route("/", paymentsRouter)
-	.route("/", stripeWebhookRouter);
+	.route("/", stripeWebhookRouter)
+	.route("/", paymentsHttp);
 
 withOpenApi(app);
 

@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Design system `Link` (`@repo/ui/components/ui/link`): wraps `next/link` with design system styles, with default and muted variants and a Storybook story.
+- Projects list shows a Payments tile linking to `/payments-test`, with a payments-specific description. Project tiles accept an optional `description`.
 - Design system: icons come from `@repo/ui/components/icons` (dog-walking pages no longer import `lucide-react`); typography components `Heading`, `Text`, `List` and `ListItem` in `@repo/ui`; and `FormElement`, which renders a real form element. Each has Storybook stories.
 - Email sender in `packages/server/src/utils/email.ts`: an `EmailSender` interface with `send(to, subject, html)`, plain HTML only. The Gmail sender uses nodemailer over `smtp.gmail.com:587` and reads `EMAIL_ACCOUNT` and `EMAIL_PASSWORD` from the environment. If either is missing it reports "not configured" and opens no connection. Not wired into any route yet, so nothing sends email on merge. Tests use a mocked transport and never send real mail.
 - `refresh_tokens` table (migration `0004_refresh_tokens`): stores a hash of each refresh token, never the raw token, with owner (`auth_id`), expiry, a `revoked` flag (default false), and `replaces_id` to link a rotated token to the one it replaced. Schema only, no routes or behavior change. Note: runs on merge to `main`, so it needs production approval, and production's migration tracking must be fixed first.

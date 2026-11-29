@@ -1,6 +1,6 @@
+import { Routes } from "@repo/data-testing/Routes";
 import React from "react";
 import { ProjectTile } from "./ProjectTile";
-import { Routes } from "@repo/data-testing/Routes";
 
 export const typedKeys = <T extends Record<string, unknown>>(obj?: T) =>
 	Object.keys(obj ?? {}) as (keyof T)[];
@@ -19,10 +19,18 @@ const filteredRoutes = typedKeys(Routes.client).filter((route) => {
 			return true;
 		case "/time-spending-app":
 			return true;
+		case "/payments-test":
+			return true;
 		default:
 			return false;
 	}
 });
+
+// Tile descriptions for projects that are not generic.
+const projectDescriptions: Partial<Record<string, string>> = {
+	"/payments-test":
+		"Stripe test-mode demo: product catalog, subscriptions, and checkout. Use test card 4242 4242 4242 4242.",
+};
 
 export const ProjectList = () => {
 	return (
@@ -33,7 +41,11 @@ export const ProjectList = () => {
 				</h1>
 				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 					{filteredRoutes.map((key) => (
-						<ProjectTile key={key} link={key} />
+						<ProjectTile
+							key={key}
+							link={key}
+							description={projectDescriptions[key]}
+						/>
 					))}
 				</div>
 			</div>

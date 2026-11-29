@@ -26,3 +26,6 @@ jobs:
           JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
           COOkIE_SECRET_KEY: ${{ secrets.COOkIE_SECRET_KEY }}
         run: yarn test
+      - name: Run email template tests
+        working-directory: packages/email-templates
+        run: yarn test

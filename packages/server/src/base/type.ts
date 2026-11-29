@@ -3,6 +3,7 @@ import { ENV_TYPES } from "@repo/zod-types";
 import { DBConnection, DBConnectionFunc } from "../drizzle/drizzle-client";
 import { VideoDTO } from "../drizzle/videos/videos.dto";
 import { TasksDTO } from "../drizzle/tasks/tasks.dto";
+import { PaymentsDTO } from "../drizzle/payments/payments.dto";
 
 type Variables = {
 	authId: string;
@@ -12,6 +13,7 @@ type Variables = {
 	dto: {
 		Videos: VideoDTO;
 		Tasks: TasksDTO;
+		Payments: PaymentsDTO;
 	};
 };
 export type AppOpenAPI = {

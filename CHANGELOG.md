@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- `@repo/payments` package: Stripe PaymentIntents for US (USD) and Brazil (BRL) with platform fee, signature-verified webhooks, and offline tests. Ported from Fasto's payments flow.
+- Payments on the server: `POST /api/payments/intents` (create a Stripe PaymentIntent for the logged-in business, with platform fee) and `POST /api/payments/webhook/:country` (signature-verified Stripe webhook). Adds a `payments` table and `stripe_account_id` / `stripe_country` on `business` (migration 0002). Ported from Fasto's payments flow.
 
 ### Changed
 - Docs app is served on oly.ambtech.icu instead of docs.ambtech.icu.

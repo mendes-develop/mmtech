@@ -3,6 +3,7 @@ import React from "react";
 
 type Props = {
 	link: string;
+	description?: string;
 };
 
 export const ProjectTile = (props: Props) => {
@@ -15,8 +16,8 @@ export const ProjectTile = (props: Props) => {
 				Project: {props.link}
 			</h2>
 			<p className="text-gray-600 mb-4">
-				A full-stack {props.link} with user authentication, product catalog,
-				shopping cart, and checkout functionality.
+				{props.description ??
+					`A full-stack ${props.link} with user authentication, product catalog, shopping cart, and checkout functionality.`}
 			</p>
 			<span className="text-blue-500 hover:text-blue-700 transition-colors duration-200 text-sm font-medium">
 				View Project

@@ -36,6 +36,7 @@ export const Routes = {
 		"/time-spending-app": {
 			"/": "/time-spending-app",
 		},
+		"/payments-test": "/payments-test",
 	},
 } as const;
 

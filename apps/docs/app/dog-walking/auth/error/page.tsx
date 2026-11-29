@@ -1,3 +1,5 @@
+import { AlertCircle, Dog } from "@repo/ui/components/icons";
+import { Button } from "@repo/ui/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -5,8 +7,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@repo/ui/components/ui/card";
-import { Button } from "@repo/ui/components/ui/button";
-import { Dog, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
 export default function AuthErrorPage() {

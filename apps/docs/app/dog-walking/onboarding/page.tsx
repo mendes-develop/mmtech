@@ -1,17 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Dog } from "@repo/ui/components/icons";
+import { Button } from "@repo/ui/components/ui/button";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@repo/ui/components/ui/card";
-import { Button } from "@repo/ui/components/ui/button";
 import { Input } from "@repo/ui/components/ui/input";
 import { Label } from "@repo/ui/components/ui/label";
-import { Dog } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function OnboardingPage() {
 	const [companyName, setCompanyName] = useState("");

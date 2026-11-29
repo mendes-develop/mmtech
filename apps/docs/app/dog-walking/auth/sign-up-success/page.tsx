@@ -1,3 +1,4 @@
+import { Dog, Mail } from "@repo/ui/components/icons";
 import {
 	Card,
 	CardContent,
@@ -5,7 +6,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@repo/ui/components/ui/card";
-import { Dog, Mail } from "lucide-react";
 import Link from "next/link";
 
 export default function SignUpSuccessPage() {

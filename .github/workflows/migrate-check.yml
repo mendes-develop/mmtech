@@ -21,6 +21,13 @@ on:
       - "packages/server/drizzle.config.ts"
       - ".github/scripts/copy-schema.mjs"
       - ".github/workflows/migrate-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/server/migrations/**"
+      - "packages/server/drizzle.config.ts"
+      - ".github/scripts/copy-schema.mjs"
+      - ".github/workflows/migrate-check.yml"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +56,9 @@ jobs:
 
   check-against-production:
     name: Validate migrations against a copy of production structure
+    # Production secrets are used only for pushes to main. Never on pull_request
+    # or workflow_dispatch, where PR code would run with them.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

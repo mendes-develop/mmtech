@@ -1,8 +1,9 @@
 import { env } from "hono/adapter";
 import { createMiddleware } from "hono/factory";
-import { dbConnection, DBConnection } from "../../drizzle/drizzle-client";
-import { VideoDTO } from "../../drizzle/videos/videos.dto";
+import { DBConnection, dbConnection } from "../../drizzle/drizzle-client";
+import { PaymentsDTO } from "../../drizzle/payments/payments.dto";
 import { TasksDTO } from "../../drizzle/tasks/tasks.dto";
+import { VideoDTO } from "../../drizzle/videos/videos.dto";
 
 export const dbContext = createMiddleware(async (c, next) => {
 	const { TURSO_AUTH_TOKEN, TURSO_CONNECTION_URL } = env(c);
@@ -15,6 +16,7 @@ export const dbContext = createMiddleware(async (c, next) => {
 	c.set("dto", {
 		Videos: VideoDTO(db),
 		Tasks: TasksDTO(db),
+		Payments: PaymentsDTO(db),
 	});
 
 	await next();

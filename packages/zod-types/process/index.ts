@@ -6,6 +6,10 @@ export const envVariables = z.object({
 	JWT_SECRET_KEY: z.string(),
 	COOkIE_SECRET_KEY: z.string(),
 	LANG: z.string().default("pt_BR"),
+	STRIPE_SECRET_KEY_US: z.string().optional(),
+	STRIPE_SECRET_KEY_BR: z.string().optional(),
+	STRIPE_WEBHOOK_SECRET_US: z.string().optional(),
+	STRIPE_WEBHOOK_SECRET_BR: z.string().optional(),
 });
 
 const ENV_VARIABLES = envVariables.safeParse(process.env);

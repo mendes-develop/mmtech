@@ -1,8 +1,9 @@
 import type { OpenAPIHono, RouteConfig, RouteHandler } from "@hono/zod-openapi";
-import { ENV_TYPES } from "@repo/zod-types";
-import { DBConnection, DBConnectionFunc } from "../drizzle/drizzle-client";
-import { VideoDTO } from "../drizzle/videos/videos.dto";
-import { TasksDTO } from "../drizzle/tasks/tasks.dto";
+import type { ENV_TYPES } from "@repo/zod-types";
+import { DBConnection, type DBConnectionFunc } from "../drizzle/drizzle-client";
+import type { PaymentsDTO } from "../drizzle/payments/payments.dto";
+import type { TasksDTO } from "../drizzle/tasks/tasks.dto";
+import type { VideoDTO } from "../drizzle/videos/videos.dto";
 
 type Variables = {
 	authId: string;
@@ -12,6 +13,7 @@ type Variables = {
 	dto: {
 		Videos: VideoDTO;
 		Tasks: TasksDTO;
+		Payments: PaymentsDTO;
 	};
 };
 export type AppOpenAPI = {

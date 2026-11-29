@@ -6,6 +6,7 @@ import { genEntityId } from "./utils";
 import { videosTable } from "./videos/videos";
 
 export { videosTable } from "./videos/videos";
+export { paymentsTable, paymentsRelations } from "./payments/payments";
 export {
 	templateTable,
 	templateRelations,
@@ -106,6 +107,8 @@ export const businessTable = sqliteTable("business", {
 		onDelete: "cascade",
 	}),
 	description: text("description"),
+	stripeAccountId: text("stripe_account_id"),
+	stripeCountry: text("stripe_country", { enum: ["US", "BR"] }),
 	createdAt: integer("created_at").default(sql`(CURRENT_TIMESTAMP)`).notNull(),
 	updatedAt: integer("updated_at", { mode: "timestamp" }).$onUpdate(
 		() => new Date(),

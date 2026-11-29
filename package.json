@@ -15,10 +15,13 @@
     "lint": "yarn biome lint --write",
     "ui:add": "yarn --filter @repo/ui ui:add",
     "ui:storybook": "cd packages/ui && yarn storybook",
-    "server:test": "yarn --filter @repo/server test"
+    "server:test": "yarn --filter @repo/server test",
+    "changeset": "changeset",
+    "version-packages": "changeset version"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.2",
+    "@changesets/cli": "^2",
     "@repo/eslint-config": "*",
     "@repo/typescript-config": "*",
     "husky": "^8.0.0",

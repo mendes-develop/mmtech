@@ -1,0 +1,44 @@
+# Opens or updates the "Version packages" PR from pending changesets.
+#
+# Started by hand only (workflow_dispatch), as approved by Henry. It never
+# publishes to npm: there is no publish step and no NPM_TOKEN.
+#
+# The release PR is opened with the default GITHUB_TOKEN. GitHub does not run
+# other workflows for PRs made with that token, so the release PR's checks do
+# not start on their own. Merging it is Henry's decision.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Open version PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Create or update the version PR
+        uses: changesets/action@v1
+        with:
+          version: yarn changeset version
+          commit: "chore: version packages"
+          title: "chore: version packages"
+          # No `publish` input: this repo does not publish to npm.

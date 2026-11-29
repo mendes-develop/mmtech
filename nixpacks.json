@@ -2,16 +2,16 @@
   "providers": ["node"],
   "phases": {
     "setup": {
-      "nixPkgs": ["...", "nodejs_22"]
+      "nixPkgs": ["...", "nodejs_22", "bun"]
     },
     "install": {
-      "cmds": ["yarn install --frozen-lockfile"]
+      "cmds": ["bun install --frozen-lockfile"]
     },
     "build": {
-      "cmds": ["yarn --cwd apps/docs build"]
+      "cmds": ["cd apps/docs && node node_modules/next/dist/bin/next build"]
     }
   },
   "start": {
-    "cmd": "cd apps/docs && yarn start"
+    "cmd": "cd apps/docs && node node_modules/next/dist/bin/next start"
   }
 }

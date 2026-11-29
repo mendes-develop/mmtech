@@ -28,17 +28,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 20.x
+          bun-version: 1.3.7
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Create or update the version PR
         uses: changesets/action@v1
         with:
-          version: yarn changeset version
+          version: bun run version-packages
           commit: "chore: version packages"
           title: "chore: version packages"
           # No `publish` input: this repo does not publish to npm.

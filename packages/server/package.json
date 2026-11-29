@@ -3,11 +3,11 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "tsx watch app.ts",
-    "db:generate": "npx drizzle-kit generate",
-    "db:migrate": "npx drizzle-kit migrate",
-    "test": "npx drizzle-kit push --config=drizzle.test.config.ts && npx jest",
-    "test:watch": "npx drizzle-kit push --config=drizzle.test.config.ts && npx jest --watch",
-    "test:coverage": "npx jest --coverage"
+    "db:generate": "bun ../../node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "bun ../../node_modules/drizzle-kit/bin.cjs migrate",
+    "test": "bun ../../node_modules/drizzle-kit/bin.cjs push --config=drizzle.test.config.ts && jest",
+    "test:watch": "bun ../../node_modules/drizzle-kit/bin.cjs push --config=drizzle.test.config.ts && jest --watch",
+    "test:coverage": "jest --coverage"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.4",

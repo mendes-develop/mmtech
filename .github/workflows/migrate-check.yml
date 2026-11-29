@@ -40,19 +40,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 20.x
+          bun-version: 1.3.7
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Apply migrations to a throwaway SQLite file
         working-directory: packages/server
         env:
           TURSO_CONNECTION_URL: file:${{ runner.temp }}/migrate-check.db
           TURSO_AUTH_TOKEN: not-used-for-local-file
-        run: yarn db:migrate
+        run: bun run db:migrate
 
   check-against-production:
     name: Validate migrations against a copy of production structure
@@ -63,12 +63,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 20.x
+          bun-version: 1.3.7
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Copy production table structure (read only, no rows)
         env:
@@ -83,4 +83,4 @@ jobs:
         env:
           TURSO_CONNECTION_URL: file:${{ runner.temp }}/prod-structure.db
           TURSO_AUTH_TOKEN: not-used-for-local-file
-        run: yarn db:migrate
+        run: bun run db:migrate

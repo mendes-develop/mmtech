@@ -1,13 +1,13 @@
-import { base_api_path, app } from "./base/base-app";
-import { authRouter } from "./routes/auth";
+import { app, base_api_path } from "./base/base-app";
 import { withOpenApi } from "./base/withOpenApi";
-import { personalRouter } from "./routes/personal";
-import { calendarRouter } from "./routes/calendar";
+import { authRouter } from "./routes/auth";
 import { businessRouter } from "./routes/business";
-import { videosRouter } from "./routes/videos";
+import { calendarRouter } from "./routes/calendar";
 import { templateRouter } from "./routes/landing-page";
-import { plansRouter } from "./routes/plans";
 import { paymentsRouter, stripeWebhookRouter } from "./routes/payments";
+import { personalRouter } from "./routes/personal";
+import { plansRouter } from "./routes/plans";
+import { videosRouter } from "./routes/videos";
 
 const route = app
 	.basePath(base_api_path) // in order to work with Next.js API routes

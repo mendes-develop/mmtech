@@ -1,0 +1,49 @@
+name: Preview URL
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview-comment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      PATTERN: ${{ vars.PREVIEW_URL_PATTERN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the preview URL
+        run: echo "URL=${PATTERN//\{pr\}/$PR}" >> "$GITHUB_ENV"
+
+      - name: Remove the comment's preview (PR closed)
+        if: github.event.action == 'closed'
+        run: .github/scripts/preview-comment.sh removed
+
+      - name: Post "building"
+        if: github.event.action != 'closed'
+        run: .github/scripts/preview-comment.sh building
+
+      - name: Wait for the preview to answer
+        id: wait
+        if: github.event.action != 'closed'
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL" || echo 000)
+            if [ "$code" = "200" ]; then echo "preview answered 200"; exit 0; fi
+            sleep 20
+          done
+          echo "preview did not answer in time"
+          exit 1
+
+      - name: Post the final status
+        if: always() && github.event.action != 'closed'
+        run: .github/scripts/preview-comment.sh "${{ steps.wait.outcome == 'success' && 'ready' || 'timeout' }}"

@@ -35,6 +35,16 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Production already has the 0000 and 0001 tables but no tracking rows, so
+      # without this, drizzle replays 0000 and fails. Records 0001 as applied
+      # (one row, no table or data changes). No-op once a row exists.
+      - name: Record the production baseline (0001)
+        env:
+          TURSO_CONNECTION_URL: ${{ secrets.TURSO_CONNECTION_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          BASELINE_MIGRATION: 0001_red_jazinda
+        run: node .github/scripts/seed-baseline.mjs
+
       - name: Apply migrations
         working-directory: packages/server
         env:

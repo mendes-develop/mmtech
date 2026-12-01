@@ -60,6 +60,10 @@ async function api<T>(
 		},
 	});
 	const body = await res.json().catch(() => ({}));
+	if (res.status === 401)
+		throw new Error(
+			"Your login has expired or is invalid. Log out and log in again.",
+		);
 	if (!res.ok)
 		throw new Error(
 			body?.error?.message ?? body?.error ?? `Request failed (${res.status})`,

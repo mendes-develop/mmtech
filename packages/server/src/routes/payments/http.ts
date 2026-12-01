@@ -6,6 +6,7 @@ import { stripeClientFor, stripeKeysFromEnv } from "../../stripe";
 import { authMiddleware } from "../middleware/authentication";
 import { dbContext } from "../middleware/dbContext";
 import { createFixedWindowLimiter, rateLimit } from "../middleware/rate-limit";
+import { noBusinessResponse } from "./no-business";
 import {
 	PaymentError,
 	type PaymentsDeps,
@@ -71,7 +72,7 @@ paymentsHttp.post(
 	dbContext,
 	async (c) => {
 		const businessId = c.get("businessId");
-		if (!businessId) return c.json({ error: "Unauthorized" }, 401);
+		if (!businessId) return noBusinessResponse(c);
 		const body = await c.req.json().catch(() => null);
 		const parsed = createProductInput.safeParse(body);
 		if (!parsed.success)
@@ -98,7 +99,7 @@ paymentsHttp.post(
 
 paymentsHttp.get("/payments/products", authMiddleware, dbContext, async (c) => {
 	const businessId = c.get("businessId");
-	if (!businessId) return c.json({ error: "Unauthorized" }, 401);
+	if (!businessId) return noBusinessResponse(c);
 	return c.json(
 		{ data: await listProductsForBusiness(depsFrom(c), businessId) },
 		200,
@@ -111,7 +112,7 @@ paymentsHttp.get(
 	dbContext,
 	async (c) => {
 		const businessId = c.get("businessId");
-		if (!businessId) return c.json({ error: "Unauthorized" }, 401);
+		if (!businessId) return noBusinessResponse(c);
 		return c.json(
 			{ data: await listSubscriptionsForBusiness(depsFrom(c), businessId) },
 			200,
@@ -125,7 +126,7 @@ paymentsHttp.post(
 	dbContext,
 	async (c) => {
 		const businessId = c.get("businessId");
-		if (!businessId) return c.json({ error: "Unauthorized" }, 401);
+		if (!businessId) return noBusinessResponse(c);
 		try {
 			const data = await cancelSubscriptionForBusiness(
 				depsFrom(c),

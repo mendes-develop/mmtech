@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Chromatic visual review no longer blocks PRs: the workflow sets `exitZeroOnChanges: true`, so visual changes are reported but the check passes.
-- Payments test page (`/payments-test`) uses design system components from `@repo/ui` for headings, text, lists, forms, and layout (`Heading`, `Text`, `List`, `ListItem`, `FormElement`, `HStack`, `PageContainer`, plus `Button`, `Input`, `Select`, `Card`, `Alert`). No local components; Stripe's `ElementsConsumer` wraps the payment form. Behavior is unchanged.
+- Payments test page (`/payments-test`) uses design system components from `@repo/ui` (Button, Input, Select, Card, Alert) instead of raw HTML controls and a local `PayForm` layout. Behavior is unchanged.
 - Docs app is served on oly.ambtech.icu instead of docs.ambtech.icu.
 - Auto-deploy on push to `main` is enabled for the Docs app in Coolify.
 - Deploy from `mendes-develop/mmtech` on push to `main` (GitHub webhook to Coolify).

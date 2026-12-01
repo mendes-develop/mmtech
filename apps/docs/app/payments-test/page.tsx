@@ -73,7 +73,9 @@ async function api<T>(
 	const body = await res.json().catch(() => ({}));
 	if (!res.ok)
 		throw new Error(
-			body?.error?.message ?? body?.error ?? `Request failed (${res.status})`,
+			body?.error?.message ??
+				(typeof body?.error === "string" ? body.error : null) ??
+				`Request failed (${res.status})`,
 		);
 	return body.data as T;
 }
@@ -218,7 +220,7 @@ export default function PaymentsTestPage() {
 									});
 									const body = await res.json();
 									if (!res.ok || !body?.data?.token)
-										throw new Error(body?.error ?? "Login failed");
+										throw new Error(body?.error?.message ?? "Login failed");
 									sessionStorage.setItem(TOKEN_KEY, body.data.token);
 									setToken(body.data.token);
 								});

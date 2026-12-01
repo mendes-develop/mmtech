@@ -18,11 +18,11 @@ mmtech-root/
 ### Instalação e Execução
 
 ```bash
-yarn install
+bun install
 ```
 
 ```bash
-yarn dev
+bun run dev
 ```
 
 [Contribuindo](markdowns/CONTRIBUTING.md)

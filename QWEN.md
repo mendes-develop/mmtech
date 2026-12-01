@@ -15,18 +15,18 @@ MM-Tech is a monorepo project built with Turborepo, using TypeScript, Hono.js fo
 ## Commands
 
 ### Development
-- `yarn build` - Build all packages using Turbo
-- `yarn format` - Format code using Biome
-- `yarn lint` - Lint code using Biome
-- `yarn server:test` - Run server package tests
-- `yarn prepare` - Prepare husky git hooks
+- `bun run build` - Build all packages using Turbo
+- `bun run format` - Format code using Biome
+- `bun run lint` - Lint code using Biome
+- `bun run server:test` - Run server package tests
+- `bun run prepare` - Prepare husky git hooks
 
 ### Testing
-- `yarn server:test` - Run server tests (specific test commands may be available in individual packages)
+- `bun run server:test` - Run server tests (specific test commands may be available in individual packages)
 
 ### UI Management
-- `yarn ui:add` - Add UI components
-- `yarn ui:storybook` - Run Storybook for UI components
+- `bun run ui:add` - Add UI components
+- `bun run ui:storybook` - Run Storybook for UI components
 
 ## Coding Standards
 
@@ -114,8 +114,8 @@ describe("Example API Tests", () => {
 1. Create a new branch from `dev`: `git checkout -b username/descriptive-branch-name`
 2. Make your changes following the coding standards
 3. Test your changes thoroughly
-4. Format your code: `yarn format`
-5. Lint your code: `yarn lint`
+4. Format your code: `bun run format`
+5. Lint your code: `bun run lint`
 6. Commit with a clear message
 7. Push to your branch
 8. Create a pull request to `dev`

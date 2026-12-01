@@ -3,18 +3,18 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Build & Lint Commands
-- Build: `yarn build` (uses Turborepo)
-- Format: `yarn format` (Biome formatter)
-- Run tests: `yarn server:test` (Jest for server package)
-- Run a single test: `yarn server:test -t "test name pattern"`
-- UI Storybook: `yarn ui:storybook`
-- Dev server: `yarn --filter <app-name> dev` (e.g., `yarn --filter docs dev`)
+- Build: `bun run build` (uses Turborepo)
+- Format: `bun run format` (Biome formatter)
+- Run tests: `bun run server:test` (Jest for server package)
+- Run a single test: `bun run server:test -t "test name pattern"`
+- UI Storybook: `bun run ui:storybook`
+- Dev server: `bun run --filter <app-name> dev` (e.g., `bun run --filter docs dev`)
 
 ## Versioning & Changelogs (Changesets)
-- Versions and changelogs are managed by Changesets, with Yarn 1: `yarn changeset`, `yarn changeset version`.
+- Versions and changelogs are managed by Changesets, with Bun: `bun run changeset`, `bun run changeset version`.
 - Libraries in `packages/*` are versioned, each with its own `CHANGELOG.md`. `apps/docs` is not versioned (see `.changeset/config.json` `ignore`).
 - Do not bump a package version by hand, and do not edit a package's `CHANGELOG.md` directly.
-- Add a changeset (`yarn changeset`) for a user-facing change to a `packages/*` library: pick the bump (patch, minor, major) and write one line. Use `yarn changeset --empty` if a PR needs no release.
+- Add a changeset (`bun run changeset`) for a user-facing change to a `packages/*` library: pick the bump (patch, minor, major) and write one line. Use `bun run changeset --empty` if a PR needs no release.
 - No changeset is needed for docs-only, CI-only, or internal changes to apps.
 - The "Version packages" PR is opened by the `Release` workflow (`.github/workflows/release.yml`), which is started by hand. Henry merges it. Nothing is published to npm.
 
